@@ -60,3 +60,43 @@ jobs:
 
         - name: Build
           run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
+
+    solaris:
+      name: solaris-11.4
+      runs-on: ubuntu-latest
+      steps:
+        - name: Checkout
+          uses: actions/checkout@v4
+          with:
+            fetch-depth: 0
+
+        - name: Build and verify on Solaris
+          uses: vmactions/solaris-vm@v1
+          with:
+            release: "11.4-gcc"
+            copyback: false
+            run: |
+              set -eu
+              uname -a
+              for shared in ON OFF; do
+                cmake -DCMAKE_BUILD_TYPE="${{ env.BUILD_TYPE }}" -DBUILD_SHARED_LIBS="$shared" -B "build-$shared"
+                if ! cmake --build "build-$shared" --config "${{ env.BUILD_TYPE }}" --verbose > "cmake-$shared.log" 2>&1; then
+                  cat "cmake-$shared.log"
+                  exit 1
+                fi
+                cat "cmake-$shared.log"
+                grep 'eth-dlpi\.c' "cmake-$shared.log" >/dev/null
+                if grep 'eth-bsd\.c' "cmake-$shared.log" >/dev/null; then
+                  echo "Unexpected eth-bsd.c selected in CMake build"
+                  exit 1
+                fi
+              done
+              ./configure --disable-check
+              gmake
+              grep '^/\* #undef HAVE_BSD_BPF \*/' include/config.h >/dev/null
+              grep '^#define HAVE_SYS_DLPI_H 1' include/config.h >/dev/null
+              grep '^LIBOBJS =.*eth-dlpi' src/Makefile >/dev/null
+              if grep '^LIBOBJS =.*eth-bsd' src/Makefile >/dev/null; then
+                echo "Unexpected eth-bsd selected in autotools build"
+                exit 1
+              fi

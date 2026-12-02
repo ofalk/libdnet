@@ -114,18 +114,18 @@ eth_match_ppa(eth_t *e, const char *device)
 	return (ppa);
 }
 #else
-static int
-dev_find_ppa(const char *dev)
+static char *
+dev_find_ppa(char *dev)
 {
-	const char *p;
+	char *p;
 
 	p = dev + strlen(dev);
 	while (p > dev && strchr("0123456789", *(p - 1)) != NULL)
 		p--;
 	if (*p == '\0')
-		return NULL;
+		return (NULL);
 
-	return p;
+	return (p);
 }
 #endif
 
