@@ -1,6 +1,6 @@
 Summary:       Simple portable interface to lowlevel networking routines
 Name:          libdnet
-Version:       1.18.2
+Version:       1.18.3
 Release:       1%{?dist}
 License:       BSD
 URL:           https://github.com/ofalk/%{name}
@@ -89,6 +89,9 @@ popd
 %{python3_sitearch}/*
 
 %changelog
+* Wed Dec 02 2026 Oliver Falk <oliver@linux-kernel.at> - 1.18.3-1
+- Release 1.18.3
+
 * Mon Jan 26 2026 Oliver Falk <oliver@linux-kernel.at> - 1.18.2-1
 - Release 1.18.2
 
